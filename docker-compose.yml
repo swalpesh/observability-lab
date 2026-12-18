@@ -2,6 +2,7 @@ services:
   # Our app, built from app/Dockerfile
   orders-api:
     build: ./app
+    restart: unless-stopped
     environment:
       LOKI_URL: http://loki:3100   # tells logger.js to ship logs to Loki
     depends_on: [loki]             # start Loki first
@@ -11,6 +12,7 @@ services:
   # Sends fake traffic to the app forever, so graphs have data
   loadgen:
     image: curlimages/curl:8.8.0
+    restart: unless-stopped
     depends_on: [orders-api]
     entrypoint: ["/bin/sh", "-c"]
     command:
@@ -25,6 +27,7 @@ services:
   # Collects and stores metrics
   prometheus:
     image: prom/prometheus:v2.53.0
+    restart: unless-stopped
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.path=/prometheus
@@ -38,6 +41,7 @@ services:
     # Routes alerts to Slack
   alertmanager:
     image: prom/alertmanager:v0.27.0
+    restart: unless-stopped
     command:
       - --config.file=/etc/alertmanager/alertmanager.yml
       - --storage.path=/alertmanager
@@ -49,6 +53,7 @@ services:
     # Dashboards
   grafana:
     image: grafana/grafana:11.1.0
+    restart: unless-stopped
     environment:
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
@@ -60,6 +65,7 @@ services:
 
   loki:
     image: grafana/loki:3.1.0
+    restart: unless-stopped
     command: ["-config.file=/etc/loki/loki.yml"]
     volumes:
       - ./loki/loki.yml:/etc/loki/loki.yml:ro
@@ -69,6 +75,7 @@ services:
 
   blackbox:
     image: prom/blackbox-exporter:v0.25.0
+    restart: unless-stopped
     command: ["--config.file=/etc/blackbox/blackbox.yml"]
     volumes:
       - ./blackbox:/etc/blackbox:ro
