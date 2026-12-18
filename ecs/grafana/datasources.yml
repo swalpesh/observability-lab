@@ -1,0 +1,19 @@
+# Cloud version of grafana/provisioning/datasources/datasources.yml
+apiVersion: 1
+
+datasources:
+  # Same uid as on your Mac, so your dashboard JSON works unchanged.
+  # But it now points at Thanos Query, which combines recent data from
+  # Prometheus with older data stored in S3.
+  - name: Prometheus (via Thanos)
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://localhost:10904
+    isDefault: true
+
+  - name: Loki
+    uid: loki
+    type: loki
+    access: proxy
+    url: http://localhost:3100

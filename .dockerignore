@@ -1,0 +1,7 @@
+# For images built from the project root (ecs/*/Dockerfile). Keeps them small.
+.git
+app/node_modules
+infra
+infra-ecs
+bootstrap
+**/.terraform
