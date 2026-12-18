@@ -3,3 +3,9 @@ node_modules/
 
 # Secrets: never commit these
 alertmanager/slack_webhook_url
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
