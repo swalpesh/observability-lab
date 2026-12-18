@@ -1,0 +1,36 @@
+#!/bin/bash
+# Runs ONCE, as root, the first time the server boots.
+# Everything it prints is saved in /var/log/cloud-init-output.log
+set -euo pipefail
+
+echo "=== 1. Install Docker and Git ==="
+dnf install -y docker git
+systemctl enable --now docker
+
+echo "=== 2. Install the Docker Compose and Buildx plugins ==="
+mkdir -p /usr/local/lib/docker/cli-plugins
+curl -fsSL -o /usr/local/lib/docker/cli-plugins/docker-compose \
+  https://github.com/docker/compose/releases/download/v2.29.7/docker-compose-linux-x86_64
+curl -fsSL -o /usr/local/lib/docker/cli-plugins/docker-buildx \
+  https://github.com/docker/buildx/releases/download/v0.17.1/buildx-v0.17.1.linux-amd64
+chmod +x /usr/local/lib/docker/cli-plugins/*
+
+echo "=== 3. Download the project from GitHub ==="
+git clone ${repo_url} /opt/observability-lab
+cd /opt/observability-lab
+
+echo "=== 4. Fetch secrets from SSM Parameter Store ==="
+get_secret() {
+  aws ssm get-parameter --region ${region} --name "$1" \
+    --with-decryption --query Parameter.Value --output text
+}
+get_secret /observability-lab/slack-webhook-url > alertmanager/slack_webhook_url
+chown 65534:65534 alertmanager/slack_webhook_url # Alertmanager runs as user "nobody" (65534)
+chmod 600 alertmanager/slack_webhook_url
+echo "GRAFANA_ADMIN_PASSWORD=$(get_secret /observability-lab/grafana-admin-password)" > .env
+chmod 600 .env
+
+echo "=== 5. Start the stack ==="
+docker compose up -d --build
+
+echo "=== Done ==="

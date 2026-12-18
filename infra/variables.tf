@@ -13,3 +13,14 @@ variable "my_ip" {
     error_message = "my_ip must look like 203.0.113.10/32"
   }
 }
+
+variable "github_repo" {
+  description = "Your GitHub repository as owner/name, e.g. swalpesh/observability-lab"
+  type        = string
+}
+
+variable "instance_type" {
+  description = "Server size. t3.medium = 2 CPUs, 4 GB memory"
+  type        = string
+  default     = "t3.medium"
+}
